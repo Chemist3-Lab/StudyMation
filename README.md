@@ -26,7 +26,7 @@ StudyMation is a browser extension and precision playback overlay for YouTube de
 ## Recommendations
 - **Draggable Positioning (Planned):** Allow repositioning of the HUD anywhere on the video player.
 - **Collapsible to Mini-Mode (In-Progress):** Provides a compact toggle to minimize the HUD into a slim frame counter for a clearer view; only collapsible was placed.
-- **Dynamic Frame Rate Reading (Planned):** Support automatic FPS detection from YouTube instead of using a fixed `24fps` rate.
+- **Dynamic Frame Rate Reading (On Hold):** Automatic FPS detection from YouTube is difficult to implement reliably (playback/stream FPS can remain locked or capped at `30fps` depending on environment/stream behavior) and is currently put on hold in favor of the fixed `24fps` rate.
 
 ---
 
