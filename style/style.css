@@ -26,16 +26,17 @@
     top: 20px;
     left: 20px;
     min-width: 45%;
+    max-width: calc(100% - 40px);
     height: auto;
     background: var(--hud-background);
-    border: 2px solid var(--hud-border);
-    border-radius: 5px;
+    border: 1px solid var(--hud-border);
+    border-radius: 8px;
     z-index: 999;
-    padding: 5px;
+    padding: 8px;
     color: var(--text-main);
-    display: grid;
-    grid-template-rows: 30px 1fr 1fr 1fr;
-    gap: 1px;  
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     backdrop-filter: blur(8px);
     box-sizing: border-box;
 }
@@ -44,6 +45,17 @@
     cursor: pointer;
     font-weight: 600;
     font-family: inherit;
+    color: var(--text-main);
+    background: var(--button-inactive);
+    border: 0;
+    border-radius: 8px;
+    transition: background 0.2s ease-out;
+}
+
+.playback-hud button:focus-visible,
+.stm-timeline:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
 }
 
 .stm-header {
@@ -131,11 +143,13 @@
 }
 
 .stm-current-frame {
-    color: var(--accent-active);
+    color: #F26B8A;
+    font-variant-numeric: tabular-nums;
 }
 
 .stm-frame-count, .stm-end-frame {
     color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
 }
 
 .stm-loop {
@@ -307,18 +321,27 @@
     color: var(--text-main);
 }
 
-.stm-shortcut-hint:hover .stm-shortcut-card {
+.stm-shortcut-hint:hover .stm-shortcut-card,
+.stm-shortcut-hint:focus-visible .stm-shortcut-card {
     display: block;
     position: absolute;
     color: var(--text-main);
     background: var(--hud-background);
-    border: 2px solid var(--hud-border);
+    border: 1px solid var(--hud-border);
     margin-left: 10px;
     top: 0;
     left: 100%;
-    border-radius: 5px;
+    border-radius: 8px;
     padding: 8px;
-    font-size: 10px;
-    min-width: 120px;
+    font-size: 11px;
+    min-width: 140px;
     white-space: nowrap;
+    text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .playback-hud button,
+    .playback-hud.mini {
+        transition: none;
+    }
 }

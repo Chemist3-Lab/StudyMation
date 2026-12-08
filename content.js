@@ -17,7 +17,8 @@ header.className = "stm-header";
 
 // Update title on every video load
 function updateTitle() {
-    header.textContent = "StudyMation!" + " | Now Studying: " + document.title.replace(/^\(\d+\)\s*/, "").replace(" - YouTube", "");
+    const title = document.title.replace(/^\(\d+\)\s*/, "").replace(" - YouTube", "").trim();
+    header.textContent = title ? `StudyMation · ${title}` : "StudyMation";
 }
 
 updateTitle();
@@ -49,12 +50,12 @@ play.textContent = "❚❚"
 play.className = "stm-play-btn";
 let frameSkip = document.createElement("div");
 frameSkip.className = "stm-frame-skip"; // To be utilized with parent property (buttons)
-let frameCount= document.createElement("div");
-frameCount.textContent = "FRAMES: ";
+let frameCount = document.createElement("div");
+frameCount.textContent = "Frame ";
 frameCount.className = "stm-frame-count";
 let loop = document.createElement("div");
-loop.textContent = "LOOP:   "; 
-loop.className = "stm-loop";// To be utilized with parent property (buttons)
+loop.textContent = "Loop ";
+loop.className = "stm-loop";
 
 // frameSkip buttons
 let minus5f = document.createElement("button");
@@ -98,8 +99,10 @@ let speedNormal = document.createElement("button");
 speedNormal.textContent = "1.0x";
 
 // Shortcut Hint
-let shortcutHint = document.createElement("div");
+let shortcutHint = document.createElement("button");
+shortcutHint.type = "button";
 shortcutHint.className = "stm-shortcut-hint";
+shortcutHint.setAttribute("aria-label", "Keyboard shortcuts");
 shortcutHint.textContent = "?";
 let shortcutCard = document.createElement("div");
 shortcutCard.className = "stm-shortcut-card";
@@ -138,49 +141,30 @@ function attachVideoListeners() {
     if(!video || video === boundVideo) return;
     boundVideo = video;
 
-    // Timeline Scrubber Update
+    // Timeline Scrubber, Frame Counter & Loop Update
     video.addEventListener("timeupdate", () => {
         if (!video || isAdPlaying()) return;
-        timeline.value = video.currentTime;
-        if (loopStartTime !== null && loopEndTime !== null) {
+        const hasLoop = loopStartTime !== null && loopEndTime !== null;
+
+        if (hasLoop) {
+            if (video.currentTime >= loopEndTime) {
+                video.currentTime = loopStartTime;
+            }
             timeline.min = loopStartTime;
             timeline.max = loopEndTime;
+            currentFrame.textContent = Math.floor((video.currentTime - loopStartTime) * 24);
+            endFrame.textContent = " / " + Math.floor((loopEndTime - loopStartTime) * 24);
         } else {
             timeline.min = 0;
             timeline.max = video.duration || 100;
+            currentFrame.textContent = Math.floor(video.currentTime * 24);
+            endFrame.textContent = " / " + Math.floor(video.duration * 24);
         }
+        timeline.value = video.currentTime;
     });
 
     video.addEventListener("play", () => {play.textContent = "❚❚"})
     video.addEventListener("pause", () => {play.textContent = "▶"})
-
-    // Frame Update 
-    video.addEventListener("timeupdate", () => {
-        if (!video || isAdPlaying()) return;
-        if (loopStartTime !== null && loopEndTime !== null) {
-            currentFrame.textContent = Math.floor((video.currentTime - loopStartTime) * 24);
-        } else {
-            currentFrame.textContent = Math.floor(video.currentTime * 24);
-        }
-    });
-
-    video.addEventListener("timeupdate", () => {
-        if (!video || isAdPlaying()) return;
-        if (loopStartTime !== null && loopEndTime !== null) {
-            endFrame.textContent = " / " + Math.floor((loopEndTime - loopStartTime) * 24);
-        } else {
-            endFrame.textContent = " / " + Math.floor(video.duration * 24);
-        }
-    });
-    // Loop Function
-    video.addEventListener("timeupdate", () => {
-        if (!video || isAdPlaying()) return;
-        if (loopStartTime !== null && loopEndTime !== null) {
-            if (video.currentTime >= loopEndTime) {
-                video.currentTime = loopStartTime;
-            }
-        }
-    });
     // Initial loading of playback speed
     video.addEventListener("ratechange", () => {
         if (!video || isAdPlaying()) return;
@@ -428,8 +412,9 @@ window.addEventListener("keydown", (e) => {
             grid.click();
             break;
         case "-":
-            e.preventDefault()
+            e.preventDefault();
             e.stopImmediatePropagation();
+            if (!video) return;
             if (video.playbackRate === 1.0) {
                 speedHalf.click();
             } else if (video.playbackRate === 0.5) {
@@ -440,6 +425,7 @@ window.addEventListener("keydown", (e) => {
         case "+":
             e.preventDefault();
             e.stopImmediatePropagation();
+            if (!video) return;
             if (video.playbackRate === 0.25) {
                 speedHalf.click();
             } else if (video.playbackRate === 0.5) {
