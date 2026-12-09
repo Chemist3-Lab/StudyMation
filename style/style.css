@@ -264,40 +264,48 @@
 }
 
 /* Toggle (Collapse) Activation */
-.stm-collapsible-btn {
+.stm-collapsible-btn,
+.stm-collapsible-btn-active {
     color: var(--text-main);
     background: var(--button-inactive);
     border: 0;
     border-radius: 10px;
     height: 35px;
     width: 35px;
-    transition: background ease-in-out 0.3s;
+    transition: background 0.2s ease-out, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .stm-collapsible-btn-active {
-    color: var(--text-main);
     background: var(--accent-active);
-    border: 0;
-    border-radius: 10px;
-    height: 35px;
-    width: 35px;
-    transition: background ease-in-out 0.3s;
+    transform: rotate(180deg);
 }
 
 .stm-collapsible-btn-active:hover {
     background: var(--accent-hover);
 }
 
-.playback-hud.mini .stm-timeline,
-.playback-hud.mini .stm-control1,
-.playback-hud.mini .stm-control2 {
-    display: none;
+.stm-body {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: grid-template-rows 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease-out;
+}
+
+.stm-body-inner {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.playback-hud.mini .stm-body {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
 }
 
 .playback-hud.mini {
     height: auto;
-    grid-template-rows: auto;
-    transition: all 0.3s ease-in-out;
 }
 
 .stm-shortcut-card {
@@ -341,7 +349,9 @@
 
 @media (prefers-reduced-motion: reduce) {
     .playback-hud button,
-    .playback-hud.mini {
+    .stm-collapsible-btn,
+    .stm-collapsible-btn-active,
+    .stm-body {
         transition: none;
     }
 }

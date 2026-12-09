@@ -121,7 +121,14 @@ shortcutHint.append(shortcutCard);
 
 headerContainer.append(header, shortcutHint, collapsibleBtn);
 
-container.append(headerContainer, timeline, control1, control2);
+let bodyWrapper = document.createElement("div");
+bodyWrapper.className = "stm-body";
+let bodyInner = document.createElement("div");
+bodyInner.className = "stm-body-inner";
+bodyInner.append(timeline, control1, control2);
+bodyWrapper.append(bodyInner);
+
+container.append(headerContainer, bodyWrapper);
 control1.append(play, frameSkip, frameCount, loop);
 control2.append(mirror, grid, speedControl);
 
@@ -498,17 +505,13 @@ window.addEventListener("yt-navigate-finish", initPlayer);
 
 // Collapsible function
 let isCollapsed = false;
+collapsibleBtn.setAttribute("aria-expanded", "true");
+collapsibleBtn.setAttribute("aria-label", "Collapse controls");
 collapsibleBtn.addEventListener("click", () => {
     if (!video || isAdPlaying()) return;
-    if (isCollapsed === false) {
-        collapsibleBtn.textContent = "▼";
-        isCollapsed = true;
-        container.classList.add("mini");
-        collapsibleBtn.className = "stm-collapsible-btn-active";
-    } else {
-        collapsibleBtn.textContent = "▲";
-        isCollapsed = false;
-        container.classList.remove("mini");
-        collapsibleBtn.className = "stm-collapsible-btn";
-    }
+    isCollapsed = !isCollapsed;
+    container.classList.toggle("mini", isCollapsed);
+    collapsibleBtn.className = isCollapsed ? "stm-collapsible-btn-active" : "stm-collapsible-btn";
+    collapsibleBtn.setAttribute("aria-expanded", String(!isCollapsed));
+    collapsibleBtn.setAttribute("aria-label", isCollapsed ? "Expand controls" : "Collapse controls");
 });
